@@ -23,3 +23,4 @@ jobs:
         env:
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
         run: python scripts/check_buffer.py
+# Recheck Buffer credentials after secret update.
