@@ -36,3 +36,5 @@ jobs:
             git commit -m "Update automated content rotation state"
             git push
           fi
+
+# Trigger a verified refill audit after the queue cleanup.
