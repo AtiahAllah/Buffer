@@ -2,6 +2,12 @@ name: Buffer connection check
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/check-buffer.yml"
+      - "scripts/check_buffer.py"
 
 permissions:
   contents: read
