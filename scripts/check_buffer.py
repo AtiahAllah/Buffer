@@ -86,3 +86,15 @@ print("X channel verification: found exactly one X/Twitter channel.")
 print(f"Selected channel name: {selected['name']}")
 print(f"Selected channel ID: {selected['id']}")
 print("Diagnostic only: no posts were created or scheduled.")
+
+# Read-only queue inspection; no posts are created or changed.
+org = organizations[0]
+queue_query = '''query InspectScheduledQueue { posts(first: 50, input: { organizationId: \"%s\", filter: { status: [scheduled], channelIds: [\"%s\"] } }) { edges { node { id text dueAt status channelId } } pageInfo { hasNextPage } } }''' % (org['id'], selected['id'])
+queue_data = gql(queue_query)
+queue = (queue_data.get('posts') or {}).get('edges') or []
+print('Scheduled queue posts found:', len(queue))
+for edge in queue:
+    post = edge.get('node') or {}
+    print('-', post.get('dueAt'), '|', str(post.get('text') or '')[:90])
+if (queue_data.get('posts') or {}).get('pageInfo', {}).get('hasNextPage'):
+    print('More than 50 scheduled posts exist; first page only.')
