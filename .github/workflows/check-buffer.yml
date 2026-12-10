@@ -1,13 +1,14 @@
-name: Buffer connection check
+name: Buffer connection and queue health check
 
 on:
   workflow_dispatch:
   push:
-    branches:
-      - main
+    branches: [main]
     paths:
       - ".github/workflows/check-buffer.yml"
       - "scripts/check_buffer.py"
+  schedule:
+    - cron: "30 */6 * * *"
 
 permissions:
   contents: read
@@ -19,10 +20,19 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Verify Buffer API and connected X channel
+      - name: Verify Buffer API, X channel, and scheduled queue
         env:
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
-        run: python scripts/check_buffer.py
-# Recheck Buffer credentials after secret update.
-
-# Run a read-only diagnostic after the queue refill audit.
+        shell: bash
+        run: |
+          for attempt in 1 2 3; do
+            echo "Health check attempt $attempt of 3"
+            if python scripts/check_buffer.py; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              sleep $((attempt * 20))
+            fi
+          done
+          echo "::error::Buffer/X health check failed after 3 attempts. Review the logs; authentication or human verification may be required."
+          exit 1
