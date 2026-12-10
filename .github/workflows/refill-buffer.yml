@@ -2,6 +2,12 @@ name: Refill Adthkark X queue
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/refill-buffer.yml"
+      - "scripts/refill_buffer.py"
+      - "data/verified_posts.json"
   schedule:
     - cron: "0 */3 * * *"
 
