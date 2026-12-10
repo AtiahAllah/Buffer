@@ -1,14 +1,20 @@
 # Adthkark Auto Posting
 
-This repository will contain the scheduled Buffer-to-X automation for @adthkark.
+Automated rolling queue for the connected X channel **Adthkark**.
 
-## Safety
-- Only publish verified Quran text and authenticated adhkar.
-- Never put API keys in source files.
-- Store the Buffer API key as a GitHub Actions secret named `BUFFER_API_KEY`.
-- The workflow must verify the connected X channel and queue state before scheduling.
+- Curated bank of Quran excerpts and adhkar with source references in the repository.
+- Ten Saudi-time daily scheduling slots (UTC+3), using Buffer custom scheduling.
+- Queue never exceeds ten scheduled posts.
+- GitHub Actions refills the queue every three hours.
+- Rotation avoids recently used texts and any text already queued.
+- No immediate posts: all content is scheduled for future times.
 
-## Setup status
-- Repository initialized.
-- Buffer API integration and queue refill workflow: pending.
-- No posts are published by this repository yet.
+Required GitHub Actions secret: `BUFFER_API_KEY`.
+
+Files:
+- `data/verified_posts.json`: content and source references.
+- `data/state.json`: rotation pointer and recent content IDs.
+- `scripts/refill_buffer.py`: Buffer verification and queue refill.
+- `.github/workflows/refill-buffer.yml`: scheduled automation.
+
+The workflow uses the connected Buffer X channel ID and checks the live queue before creating posts. Buffer Free's ten-post queue limit is respected.
