@@ -98,3 +98,5 @@ for edge in queue:
     print('-', post.get('dueAt'), '|', str(post.get('text') or '')[:90])
 if (queue_data.get('posts') or {}).get('pageInfo', {}).get('hasNextPage'):
     print('More than 50 scheduled posts exist; first page only.')
+
+# Read-only diagnostic: queue inspection is performed after channel verification.
