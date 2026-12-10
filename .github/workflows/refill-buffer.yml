@@ -23,10 +23,25 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Fill Buffer queue with verified texts
+      - name: Fill Buffer queue with automatic retries
         env:
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
-        run: python scripts/refill_buffer.py
+        shell: bash
+        run: |
+          for attempt in 1 2 3; do
+            echo "Refill attempt $attempt of 3"
+            if python scripts/refill_buffer.py; then
+              echo "Queue refill succeeded."
+              exit 0
+            fi
+            status=$?
+            echo "Refill attempt $attempt failed (exit $status)."
+            if [ "$attempt" -lt 3 ]; then
+              sleep $((attempt * 20))
+            fi
+          done
+          echo "::error::All refill attempts failed. Check Buffer/X authentication and the workflow logs."
+          exit 1
       - name: Save content rotation state
         run: |
           git config user.name "github-actions[bot]"
@@ -36,5 +51,3 @@ jobs:
             git commit -m "Update automated content rotation state"
             git push
           fi
-
-# Trigger a verified refill audit after the queue cleanup.
